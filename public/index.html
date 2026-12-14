@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ice Wall 4D</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:100%; height:100%; overflow:hidden; background:#071426; font-family:system-ui,sans-serif; color:#eaf6ff; }
+  canvas { display:block; width:100vw; height:100vh; cursor:crosshair; touch-action:none; }
+  #lobby { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:radial-gradient(circle at 50% 120%,#1d6fa5,#071426 65%); }
+  .box { width:min(420px,92vw); background:#0d2038ee; border:1px solid #7dd3fc55; border-radius:16px; padding:28px; }
+  h1 { font-size:40px; letter-spacing:2px; color:#bae6fd; }
+  p { color:#9cc3dd; margin:6px 0 16px; font-size:14px; line-height:1.5; }
+  input,button { width:100%; padding:12px; border-radius:8px; font-size:16px; margin-top:8px; border:1px solid #7dd3fc55; }
+  input { background:#071426; color:#fff; }
+  button { background:#38bdf8; color:#052038; font-weight:700; cursor:pointer; border:0; }
+  .row { display:flex; gap:8px; } .row input { text-transform:uppercase; } .row button { width:40%; }
+  #err { color:#fca5a5; min-height:20px; margin-top:8px; font-size:14px; }
+  #touchControls { display:none; position:fixed; inset:0; z-index:2; pointer-events:none; user-select:none; -webkit-user-select:none; }
+  .touch-stick { position:absolute; bottom:max(22px,env(safe-area-inset-bottom)); width:132px; height:132px; border:2px solid #bae6fd88; border-radius:50%; background:#0c294d66; pointer-events:auto; touch-action:none; }
+  #moveStick { left:max(18px,env(safe-area-inset-left)); }
+  #aimStick { right:max(22px,calc(92px + env(safe-area-inset-right))); }
+  .stick-knob { position:absolute; left:50%; top:50%; width:52px; height:52px; margin:-26px; border-radius:50%; background:#7dd3fcaa; border:2px solid #e0f2fe; box-shadow:0 2px 14px #0008; transform:translate(0,0); }
+  .touch-actions { position:absolute; right:max(12px,env(safe-area-inset-right)); bottom:max(22px,env(safe-area-inset-bottom)); display:grid; grid-template-columns:58px 58px; gap:8px; pointer-events:auto; }
+  .touch-btn { width:58px; height:52px; margin:0; padding:4px; border:1px solid #bae6fd99; border-radius:14px; background:#0c294dcc; color:#eaf6ff; font-size:12px; font-weight:800; touch-action:none; }
+  .touch-btn:active,.touch-btn.active { background:#0284c7; transform:scale(.96); }
+  #fireBtn { grid-column:span 2; height:58px; background:#b91c1cdd; font-size:16px; }
+  @media (pointer:coarse) {
+    body.in-game #touchControls { display:block; }
+    .box { padding:22px; max-height:94dvh; overflow:auto; }
+    h1 { font-size:34px; }
+  }
+  @media (max-height:430px) and (pointer:coarse) {
+    .touch-stick { width:108px; height:108px; bottom:max(12px,env(safe-area-inset-bottom)); }
+    .stick-knob { width:44px; height:44px; margin:-22px; }
+    .touch-actions { bottom:max(12px,env(safe-area-inset-bottom)); grid-template-columns:52px 52px; gap:5px; }
+    .touch-btn { width:52px; height:42px; font-size:11px; }
+    #fireBtn { height:46px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="touchControls" aria-label="Mobile game controls">
+  <div id="moveStick" class="touch-stick" aria-label="Move"><div class="stick-knob"></div></div>
+  <div id="aimStick" class="touch-stick" aria-label="Aim"><div class="stick-knob"></div></div>
+  <div class="touch-actions">
+    <button class="touch-btn" data-action="jet">JET</button>
+    <button class="touch-btn" data-action="shift">4D</button>
+    <button class="touch-btn" data-action="reload">RELOAD</button>
+    <button class="touch-btn" data-action="map">MAP</button>
+    <button id="fireBtn" class="touch-btn" data-action="fire">FIRE</button>
+  </div>
+</div>
+<div id="lobby"><div class="box">
+  <h1>ICE WALL 4D</h1>
+  <p>Dharti ke chaaron taraf barf ki deewarein hain, aur unke paar nayi duniya. Wall todo ya 4D se nikal jao. Pehle 15 points wala jeetega.</p>
+  <input id="name" maxlength="12" placeholder="Tumhara naam">
+  <button id="create">Naya room banao</button>
+  <div class="row"><input id="code" maxlength="4" placeholder="Room code"><button id="join">Join</button></div>
+  <div id="err"></div>
+  <p style="margin:12px 0 0">WASD chalo · Space jetpack · M map · Mouse se nishana, click se goli · Q ya Shift = 4D · R reload · F full screen<br>Mobile: baaye joystick se chalo, daaye joystick se aim; buttons se fire, jetpack aur 4D.</p>
+</div></div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
